@@ -1,5 +1,8 @@
-# Development / test dependencies (installed on top of requirements.txt).
--r requirements.txt
+# Development / test dependencies.
+# Pulls requirements-embeddings.txt (which pulls requirements.txt) because
+# tests/test_embedding.py exercises the embedding retriever, so a clean dev
+# environment needs sentence-transformers. The Render deploy still installs the
+# lean requirements.txt only.
+-r requirements-embeddings.txt
 
 pytest==9.2.0
-httpx==0.29.0

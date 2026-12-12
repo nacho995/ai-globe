@@ -1,0 +1,7 @@
+# Optional: the semantic (embedding) retriever (RETRIEVER=embedding).
+# Heavy -- pulls torch -- so it is kept out of requirements.txt. Not needed for
+# the default lexical retriever or for the Render deploy.
+# Install locally only when you want embeddings:
+#   pip install -r requirements-embeddings.txt
+-r requirements.txt
+sentence-transformers

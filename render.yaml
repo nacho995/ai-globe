@@ -1,0 +1,36 @@
+# Render Blueprint for the AI globe (FastAPI backend + Cesium frontend).
+#
+# Why these choices:
+#  - Lexical retriever on purpose (RETRIEVER=lexical): the embedding retriever
+#    pulls torch, which does not fit Render's free plan RAM. Lexical loads no
+#    model at runtime.
+#  - The start command writes web/config.js from the CESIUM_ION_TOKEN env var.
+#    That file is gitignored (the ion token is frontend config, kept out of the
+#    repo), so it must be recreated on each start before uvicorn serves /ui.
+#  - Secrets (ANTHROPIC_API_KEY, CESIUM_ION_TOKEN) are sync:false, so Render
+#    prompts for them in its own UI instead of storing them in this repo.
+services:
+  - type: web
+    name: ai-globe
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: |-
+      printf 'window.CESIUM_ION_TOKEN = "%s";' "$CESIUM_ION_TOKEN" > web/config.js && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.4"
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: LLM_MODEL
+        value: claude-haiku-5-5
+      - key: GEOCODER_PROVIDER
+        value: nominatim
+      - key: RETRIEVER
+        value: lexical
+      - key: MAX_TOKENS
+        value: "1024"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CESIUM_ION_TOKEN
+        sync: false
