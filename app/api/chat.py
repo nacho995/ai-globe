@@ -7,6 +7,8 @@ from app.llm.base import Message
 from app.llm.factory import build_provider
 from app.pricing import cost_usd
 from app.schemas import ChatRequest, ChatResponse, UsageResponse
+from app.rag.grounding import build_system
+from app.rag.places import PLACES
 
 router = APIRouter()
 
@@ -16,7 +18,12 @@ _provider = build_provider(settings)
 @router.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
     messages = [Message(role=m.role, content=m.content) for m in request.messages]
-    system = request.system or settings.system_prompt
+    system = build_system(
+          request.system or settings.system_prompt,
+          messages,
+          PLACES,
+          settings.rag_top_k,
+      )
     result = _provider.complete(
         system=system,
         messages=messages,
@@ -35,7 +42,12 @@ def chat(request: ChatRequest) -> ChatResponse:
 @router.post("/chat/stream")
 def chat_stream(request: ChatRequest) -> StreamingResponse:
     messages = [Message(role=m.role, content=m.content) for m in request.messages]
-    system = request.system or settings.system_prompt
+    system = build_system(
+          request.system or settings.system_prompt,
+          messages,
+          PLACES,
+          settings.rag_top_k,
+      )
     def event_stream():
         for chunk in _provider.stream(
             system=system,
