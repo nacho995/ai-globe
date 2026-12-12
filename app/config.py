@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     max_tokens: int = 1024
     rag_top_k: int = 3
     retriever: str = "lexical"      # which Retriever adapter the factory builds
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_min_score: float = 0.3
     system_prompt: str = (
         "Eres un guia que descubre sitios. Dada la peticion del usuario, "
         "sugieres lugares concretos y explicas por que encajan. "

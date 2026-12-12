@@ -13,4 +13,12 @@ def build_retriever(settings) -> Retriever:
     """
     if settings.retriever == "lexical":
         return LexicalRetriever(PLACES)
+    if settings.retriever == "embedding":
+        from app.rag.embedding import EmbeddingRetriever
+
+        return EmbeddingRetriever(
+            PLACES,
+            settings.embedding_model,
+            settings.embedding_min_score,
+        )
     raise ValueError(f"Unknown retriever: {settings.retriever!r}")
