@@ -1,0 +1,33 @@
+"""The /chat endpoint: one user message in, one assistant reply + meter out."""
+
+from fastapi import APIRouter
+
+from app.config import settings
+from app.llm.base import Message
+from app.llm.factory import build_provider
+from app.pricing import cost_usd
+from app.schemas import ChatRequest, ChatResponse, UsageResponse
+
+router = APIRouter()
+
+# Built once when the module loads, reused for every request.
+_provider = build_provider(settings)
+
+@router.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest) -> ChatResponse:
+    messages = [Message(role="user", content=request.message)]
+    result = _provider.complete(
+        system=request.system,
+        messages=messages,
+        model = settings.llm_model,
+        max_tokens=settings.max_tokens,
+    )
+    return ChatResponse(
+        reply = result.text,
+        model = settings.llm_model,
+        usage = UsageResponse(
+            input_tokens = result.usage.input_tokens,
+            output_tokens = result.usage.output_tokens,
+        ),
+        cost_usd = cost_usd(settings.llm_model, result.usage),
+    )
