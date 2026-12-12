@@ -15,7 +15,7 @@ _provider = build_provider(settings)
 
 @router.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
-    messages = [Message(role="user", content=request.message)]
+    messages = [Message(role=m.role, content=m.content) for m in request.messages]
     result = _provider.complete(
         system=request.system,
         messages=messages,

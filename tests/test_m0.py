@@ -56,15 +56,32 @@ def test_health() -> None:
 
 
 def test_chat_happy_path() -> None:
-    response = client.post("/chat", json={"message": "playa tranquila en Europa"})
-    assert response.status_code == 200
-    body = response.json()
-    assert body["reply"] != ""
-    assert body["model"] == "fake-model"
-    assert body["usage"]["input_tokens"] >= 1
-    assert Decimal(body["cost_usd"]) >= 0
+      response = client.post("/chat", json={
+          "messages": [{"role": "user", "content": "playa tranquila en Europa"}],
+      })
+      assert response.status_code == 200
+      body = response.json()
+      assert body["reply"] != ""
+      assert body["model"] == "fake-model"
+      assert body["usage"]["input_tokens"] >= 1
+      assert Decimal(body["cost_usd"]) >= 0
 
 
-def test_chat_rejects_empty_message() -> None:
-    response = client.post("/chat", json={"message": ""})
+def test_chat_rejects_empty_messages() -> None:
+    response = client.post("/chat", json={"messages": []})
     assert response.status_code == 422
+
+
+def test_chat_remembers_history_costs_more() -> None:
+    short = client.post("/chat", json={
+        "messages": [{"role": "user", "content": "hola"}],
+    }).json()
+    long = client.post("/chat", json={
+        "messages": [
+            {"role": "user", "content": "hola"},
+            {"role": "assistant", "content": "qué tal, dime qué buscas"},
+            {"role": "user", "content": "una playa tranquila en Europa en octubre"},
+        ],
+    }).json()
+    # The whole history is sent (and paid) each turn: more history = more input tokens.
+    assert long["usage"]["input_tokens"] > short["usage"]["input_tokens"]
