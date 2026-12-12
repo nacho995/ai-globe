@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     retriever: str = "lexical"      # which Retriever adapter the factory builds
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     embedding_min_score: float = 0.3
+    geocoder_provider: str = "nominatim"
     system_prompt: str = (
         "Eres un guia que descubre sitios. Dada la peticion del usuario, "
         "sugieres lugares concretos y explicas por que encajan. "
