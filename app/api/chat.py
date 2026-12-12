@@ -1,7 +1,7 @@
 """The /chat endpoint: one user message in, one assistant reply + meter out."""
 
 from fastapi import APIRouter
-
+from fastapi.responses import StreamingResponse
 from app.config import settings
 from app.llm.base import Message
 from app.llm.factory import build_provider
@@ -31,3 +31,18 @@ def chat(request: ChatRequest) -> ChatResponse:
         ),
         cost_usd = cost_usd(settings.llm_model, result.usage),
     )
+@router.post("/chat/stream")
+def chat_stream(request: ChatRequest) -> StreamingResponse:
+    messages = [Message(role=m.role, content=m.content) for m in request.messages]
+
+    def event_stream():
+        for chunk in _provider.stream(
+            system=request.system,
+            messages=messages,
+            model=settings.llm_model,
+            max_tokens=settings.max_tokens,
+        ):
+            yield f"data: {chunk}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")

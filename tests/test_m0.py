@@ -85,3 +85,14 @@ def test_chat_remembers_history_costs_more() -> None:
     }).json()
     # The whole history is sent (and paid) each turn: more history = more input tokens.
     assert long["usage"]["input_tokens"] > short["usage"]["input_tokens"]
+
+def test_chat_stream_emits_sse_chunks() -> None:
+    response = client.post("/chat/stream", json={
+        "messages": [{"role": "user", "content": "playa"}],
+    })
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    body = response.text
+    assert body.count("data: ") > 1       # varios eventos, no uno solo
+    assert "data: [DONE]" in body          # marca de cierre
+    assert "sugerido" in body              # los trozos reconstruyen la frase

@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-
+from collections.abc import Iterator
 
 @dataclass(frozen=True)
 class Message:
@@ -41,4 +41,15 @@ class LLMProvider(ABC):
         max_tokens: int,
     ) -> CompletionResult:
         """Produce one assistant reply for the given conversation."""
+        ...
+    @abstractmethod
+    def stream(
+        self,
+        *,
+        system: str | None,
+        messages: list[Message],
+        model: str,
+        max_tokens: int,
+    ) -> Iterator[str]:
+        """Produce the reply incrementally, yielding text chunks as made."""
         ...
