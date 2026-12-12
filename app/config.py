@@ -17,5 +17,6 @@ class Settings(BaseSettings):
         "sugieres lugares concretos y explicas por que encajan. "
         "Responde en espanol, cercano y practico."
     )
+    anthropic_api_key: str | None = None
 
 settings = Settings()
