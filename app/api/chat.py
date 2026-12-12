@@ -16,8 +16,9 @@ _provider = build_provider(settings)
 @router.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
     messages = [Message(role=m.role, content=m.content) for m in request.messages]
+    system = request.system or settings.system_prompt
     result = _provider.complete(
-        system=request.system,
+        system=system,
         messages=messages,
         model = settings.llm_model,
         max_tokens=settings.max_tokens,
@@ -34,10 +35,10 @@ def chat(request: ChatRequest) -> ChatResponse:
 @router.post("/chat/stream")
 def chat_stream(request: ChatRequest) -> StreamingResponse:
     messages = [Message(role=m.role, content=m.content) for m in request.messages]
-
+    system = request.system or settings.system_prompt
     def event_stream():
         for chunk in _provider.stream(
-            system=request.system,
+            system=system,
             messages=messages,
             model=settings.llm_model,
             max_tokens=settings.max_tokens,

@@ -8,5 +8,10 @@ class Settings(BaseSettings):
     llm_provider: str = "fake"
     llm_model: str = "fake-model"
     max_tokens: int = 1024
+    system_prompt: str = (
+        "Eres un guia que descubre sitios. Dada la peticion del usuario, "
+        "sugieres lugares concretos y explicas por que encajan. "
+        "Responde en espanol, cercano y practico."
+    )
 
 settings = Settings()

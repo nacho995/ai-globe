@@ -96,3 +96,22 @@ def test_chat_stream_emits_sse_chunks() -> None:
     assert body.count("data: ") > 1       # varios eventos, no uno solo
     assert "data: [DONE]" in body          # marca de cierre
     assert "sugerido" in body              # los trozos reconstruyen la frase
+def test_default_system_prompt_is_applied() -> None:
+    from app.config import settings
+    body = client.post("/chat", json={
+        "messages": [{"role": "user", "content": "hola"}],
+    }).json()
+    # Sin system del cliente, se antepone la persona -> cuenta en los tokens.
+    assert body["usage"]["input_tokens"] >= estimate_tokens(settings.system_prompt)
+
+
+def test_client_system_overrides_default() -> None:
+    default_tokens = client.post("/chat", json={
+        "messages": [{"role": "user", "content": "hola"}],
+    }).json()["usage"]["input_tokens"]
+    override_tokens = client.post("/chat", json={
+        "messages": [{"role": "user", "content": "hola"}],
+        "system": "corto",
+    }).json()["usage"]["input_tokens"]
+    # Un system corto del cliente reemplaza la persona larga -> menos tokens.
+    assert override_tokens < default_tokens
