@@ -8,12 +8,14 @@ from app.llm.factory import build_provider
 from app.pricing import cost_usd
 from app.schemas import ChatRequest, ChatResponse, UsageResponse
 from app.rag.grounding import build_system
-from app.rag.places import PLACES
+from app.rag.grounding import build_system
+from app.rag.factory import build_retriever
 
 router = APIRouter()
 
 # Built once when the module loads, reused for every request.
 _provider = build_provider(settings)
+_retriever = build_retriever(settings)
 
 @router.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
@@ -21,7 +23,7 @@ def chat(request: ChatRequest) -> ChatResponse:
     system = build_system(
           request.system or settings.system_prompt,
           messages,
-          PLACES,
+          _retriever,
           settings.rag_top_k,
       )
     result = _provider.complete(
@@ -45,7 +47,7 @@ def chat_stream(request: ChatRequest) -> StreamingResponse:
     system = build_system(
           request.system or settings.system_prompt,
           messages,
-          PLACES,
+          _retriever,
           settings.rag_top_k,
       )
     def event_stream():

@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     llm_model: str = "fake-model"
     max_tokens: int = 1024
     rag_top_k: int = 3
+    retriever: str = "lexical"      # which Retriever adapter the factory builds
     system_prompt: str = (
         "Eres un guia que descubre sitios. Dada la peticion del usuario, "
         "sugieres lugares concretos y explicas por que encajan. "

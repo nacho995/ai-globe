@@ -2,13 +2,13 @@
 
 from app.llm.base import Message
 from app.rag.places import Place
-from app.rag.retriever import retrieve
+from app.rag.base import Retriever
 
 
 def _last_user_query(messages: list[Message]) -> str:
     """Return the most recent user message content, or '' if there is none.
 
-    We retrieve on the latest user turn — that is what the person is asking
+    We retrieve on the latest user turn that is what the person is asking
     for *now*. Earlier turns are conversation context, not the query.
     """
     for message in reversed(messages):      # walk from the end backwards
@@ -25,18 +25,18 @@ def _format_places(places: list[Place]) -> str:
 def build_system(
     base_system: str,
     messages: list[Message],
-    places: list[Place],
+    retriever: Retriever,
     k: int,
 ) -> str:
     """Compose the system prompt: base persona + retrieved catalog.
 
     Retrieves the top-k places for the latest user query and appends them,
     telling the model to answer only from that catalog (grounding). When
-    nothing is retrieved, the base prompt is returned unchanged — no empty
+    nothing is retrieved, the base prompt is returned unchanged  no empty
     catalog, no instruction the model cannot satisfy.
     """
     query = _last_user_query(messages)
-    retrieved = retrieve(query, places, k)
+    retrieved = retriever.retrieve(query, k)
     if not retrieved:                       # no match → don't lie to the model
         return base_system
     catalog = _format_places(retrieved)
